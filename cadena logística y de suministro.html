@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Interactivo MF1005 - Cadena Logística y Suministro</title>
+  <style>
+    :root {
+      --primary: #1e40af;
+      --primary-light: #3b82f6;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      background: var(--card);
+      width: 100%;
+      max-width: 720px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white;
+      padding: 24px;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #10b981;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .content {
+      padding: 24px;
+    }
+
+    .start-screen, .result-screen {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .start-screen h2 {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    .start-screen p {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      max-width: 360px;
+      margin: 0 auto 24px auto;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary-light);
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .question-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      color: #0f172a;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      line-height: 1.4;
+      width: 100%;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary-light);
+      background: #eff6ff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      font-weight: 700;
+      color: var(--primary);
+      background: #dbeafe;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #14532d;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--success);
+      color: white;
+    }
+
+    .option-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: #7f1d1d;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--error);
+      color: white;
+    }
+
+    .feedback-box {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 0.93rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background: #f0fdf4;
+      border-left: 4px solid var(--success);
+      color: #166534;
+    }
+
+    .feedback-box.wrong {
+      display: block;
+      background: #fef2f2;
+      border-left: 4px solid var(--error);
+      color: #991b1b;
+    }
+
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 6px solid var(--primary-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 20px auto;
+    }
+
+    .score-circle span.big {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .score-circle span.small {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .review-list {
+      text-align: left;
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-item {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid #cbd5e1;
+      font-size: 0.9rem;
+    }
+
+    .review-item.ok {
+      border-left-color: var(--success);
+    }
+
+    .review-item.ko {
+      border-left-color: var(--error);
+    }
+
+    #debugError {
+      display: none;
+      margin-top: 16px;
+      padding: 12px;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <span class="badge">COML0309 · MF1005</span>
+      <h1>Optimización de la Cadena Logística</h1>
+      <p>Test de autoevaluación: diferenciación de conceptos clave</p>
+    </header>
+
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="content">
+      <!-- PANTALLA INICIAL -->
+      <div id="startScreen" class="start-screen" style="display: block;">
+        <h2>¿Dominas los conceptos clave del MF1005?</h2>
+        <p>
+          Pon a prueba tus conocimientos sobre la diferencia entre <strong>cadena de suministro</strong>, 
+          <strong>cadena logística</strong>, flujos, estrategias de demanda y sistemas de gestión.
+          Son <strong>10 preguntas</strong> con corrección y explicación inmediata.
+        </p>
+        <div class="input-group">
+          <label for="studentName">Tu nombre y apellidos (opcional):</label>
+          <input type="text" id="studentName" placeholder="Ej. Laura García" />
+        </div>
+        <button type="button" class="btn-primary" id="startBtn">Comenzar Test</button>
+        <div id="debugError"></div>
+      </div>
+
+      <!-- PANTALLA DE PREGUNTAS -->
+      <div id="quizScreen" style="display: none;">
+        <div class="question-meta">
+          <span id="questionCounter">Pregunta 1 de 10</span>
+          <span id="scoreCounter">Aciertos: 0</span>
+        </div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-list" id="optionsList"></div>
+        <div class="feedback-box" id="feedbackBox"></div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="nextBtn" style="display: none;">Siguiente pregunta →</button>
+        </div>
+      </div>
+
+      <!-- PANTALLA DE RESULTADOS -->
+      <div id="resultScreen" class="result-screen" style="display: none;">
+        <div class="score-circle">
+          <span class="big" id="finalScore">0/10</span>
+          <span class="small">Nota final</span>
+        </div>
+        <h2 id="resultTitle">¡Test completado!</h2>
+        <p id="resultMessage" style="color: var(--muted); margin: 10px 0 20px 0;"></p>
+        <button type="button" class="btn-primary" id="restartBtn">Repetir Test</button>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("error", function (e) {
+      const box = document.getElementById("debugError");
+      if (box) {
+        box.style.display = "block";
+        box.textContent = "Error detectado: " + e.message;
+      }
+    });
+
+    const questions = [
+      {
+        q: "1. ¿Cuál es la diferencia fundamental entre Cadena de Suministro (Supply Chain) y Cadena Logística?",
+        options: [
+          "Son exactamente lo mismo, solo cambia que una está en inglés y otra en español.",
+          "La cadena de suministro abarca la red global (desde materias primas y fabricación hasta el cliente final), mientras que la cadena logística es su parte operativa centrada en almacenaje, inventarios y transporte.",
+          "La cadena logística incluye la negociación de compras y la fabricación, mientras que la cadena de suministro solo se encarga del transporte final.",
+          "La cadena de suministro termina en el almacén central y la cadena logística empieza en la tienda."
+        ],
+        correct: 1,
+        explanation: "La cadena de suministro es el marco global estratégico (aprovisionamiento, producción y distribución hasta el cliente final), y la logística es el motor operativo que gestiona el flujo físico y el almacenamiento dentro de ella."
+      },
+      {
+        q: "2. Cuando un centro de distribución selecciona proveedores, negocia tarifas y realiza pedidos para reponer su almacén, está ejecutando la función de:",
+        options: [
+          "Distribución capilar",
+          "Logística inversa",
+          "Aprovisionamiento (Procurement)",
+          "Cross-docking"
+        ],
+        correct: 2,
+        explanation: "El aprovisionamiento es la función enfocada hacia la entrada (inbound): compras, gestión de proveedores y abastecimiento necesario para que la empresa o almacén pueda operar."
+      },
+      {
+        q: "3. Un cliente devuelve un electrodoméstico defectuoso y la empresa recoge tanto el aparato como su embalaje reutilizable para repararlo o reciclarlo. ¿Qué tipo de flujo se produce?",
+        options: [
+          "Logística directa",
+          "Logística inversa",
+          "Estrategia Push",
+          "Flujo financiero"
+        ],
+        correct: 1,
+        explanation: "La logística inversa gestiona el retorno de mercancías, devoluciones, envases reutilizables y residuos en sentido contrario (desde el consumidor hacia el fabricante o punto de recuperación)."
+      },
+      {
+        q: "4. Una fábrica produce 5.000 abrigos en verano basándose en las previsiones de ventas del próximo invierno, antes de tener pedidos en firme. ¿Qué estrategia está aplicando?",
+        options: [
+          "Estrategia Pull (Tirar)",
+          "Just in Time (JIT)",
+          "Estrategia Push (Empujar)",
+          "Cross-docking directo"
+        ],
+        correct: 2,
+        explanation: "En la estrategia Push se fabrica y empuja el producto hacia el mercado basándose en previsiones de demanda futura, antes de que exista el pedido real del cliente."
+      },
+      {
+        q: "5. ¿Qué mide exactamente el indicador denominado 'Lead Time'?",
+        options: [
+          "El coste total de almacenar un palé durante un mes.",
+          "El porcentaje de pedidos entregados sin errores.",
+          "El tiempo total que transcurre desde que se lanza una orden o pedido hasta que se recibe o entrega.",
+          "La velocidad máxima permitida para la flota de transporte."
+        ],
+        correct: 2,
+        explanation: "El Lead Time (tiempo de ciclo o suministro) mide todo el tiempo transcurrido desde que se inicia la solicitud de un pedido o compra hasta su entrega efectiva."
+      },
+      {
+        q: "6. En un almacén se recibe mercancía de varios proveedores, se clasifica en el muelle y se carga directamente en los camiones de reparto sin llegar a ubicarla en estanterías. Esta técnica se llama:",
+        options: [
+          "Picking por oleadas",
+          "Cross-docking (Cruce de muelle)",
+          "Inventario rotativo",
+          "Almacenaje caótico"
+        ],
+        correct: 1,
+        explanation: "El Cross-docking elimina o reduce al mínimo el tiempo de almacenaje intermedio: la mercancía pasa directamente de la recepción a la expedición."
+      },
+      {
+        q: "7. ¿Cómo se denomina la operación de almacén consistente en seleccionar y recoger las unidades exactas de sus ubicaciones para preparar el pedido de un cliente?",
+        options: [
+          "Forecasting",
+          "Trazabilidad",
+          "Picking",
+          "Aprovisionamiento"
+        ],
+        correct: 2,
+        explanation: "El picking es la preparación de pedidos mediante la recogida y agrupación de los distintos artículos solicitados por el cliente."
+      },
+      {
+        q: "8. ¿Qué permite garantizar la 'trazabilidad' en la cadena de suministro?",
+        options: [
+          "Calcular automáticamente el precio de venta al público.",
+          "Rastrear y reconstruir el historial, origen, lotes y recorrido completo de un producto hasta el destino final.",
+          "Sustituir a los operadores logísticos externos.",
+          "Eliminar la necesidad de tener stock de seguridad."
+        ],
+        correct: 1,
+        explanation: "La trazabilidad permite seguir el rastro de un producto hacia adelante y hacia atrás (materias primas, lotes, fechas, almacenes y transporte) a lo largo de toda la cadena."
+      },
+      {
+        q: "9. Una empresa decide subcontratar el transporte, el almacenaje y la preparación de sus pedidos a una empresa externa especializada. ¿A quién está contratando?",
+        options: [
+          "A un operador logístico (3PL)",
+          "A un sistema CRM",
+          "A un proveedor de materias primas",
+          "A un cliente intermedio"
+        ],
+        correct: 0,
+        explanation: "Un operador logístico (como un 3PL) es una empresa especializada a la que se externalizan funciones logísticas como transporte, almacenaje y gestión de pedidos."
+      },
+      {
+        q: "10. Respecto a los sistemas informáticos de gestión, ¿cuál es la diferencia entre CRM, SRM y ERP?",
+        options: [
+          "El CRM gestiona proveedores, el SRM clientes y el ERP solo transportes.",
+          "El CRM gestiona la relación con clientes, el SRM la relación con proveedores y el ERP integra todas las áreas operativas de la empresa.",
+          "Los tres son programas exclusivos para controlar la temperatura de los almacenes frigoríficos.",
+          "El ERP solo sirve para enviar correos comerciales y el CRM para llevar la contabilidad."
+        ],
+        correct: 1,
+        explanation: "CRM (Customer) mira hacia el cliente, SRM (Supplier) mira hacia el proveedor, y el ERP conecta e integra toda la operativa interna (compras, almacén, producción, ventas y finanzas)."
+      }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let studentName = "";
+    let userAnswers = [];
+
+    function initApp() {
+      const startScreen = document.getElementById("startScreen");
+      const quizScreen = document.getElementById("quizScreen");
+      const resultScreen = document.getElementById("resultScreen");
+      const studentNameInput = document.getElementById("studentName");
+      const progressBar = document.getElementById("progressBar");
+      const questionCounter = document.getElementById("questionCounter");
+      const scoreCounter = document.getElementById("scoreCounter");
+      const questionText = document.getElementById("questionText");
+      const optionsList = document.getElementById("optionsList");
+      const feedbackBox = document.getElementById("feedbackBox");
+      const nextBtn = document.getElementById("nextBtn");
+      const startBtn = document.getElementById("startBtn");
+      const restartBtn = document.getElementById("restartBtn");
+
+      function showScreen(target) {
+        startScreen.style.display = target === "start" ? "block" : "none";
+        quizScreen.style.display = target === "quiz" ? "block" : "none";
+        resultScreen.style.display = target === "result" ? "block" : "none";
+      }
+
+      function renderQuestion() {
+        const q = questions[currentIdx];
+        questionCounter.textContent = "Pregunta " + (currentIdx + 1) + " de " + questions.length;
+        scoreCounter.textContent = "Aciertos: " + score;
+        progressBar.style.width = ((currentIdx / questions.length) * 100) + "%";
+        questionText.textContent = q.q;
+
+        optionsList.innerHTML = "";
+        feedbackBox.className = "feedback-box";
+        feedbackBox.innerHTML = "";
+        nextBtn.style.display = "none";
+
+        const letters = ["A", "B", "C", "D"];
+        q.options.forEach(function (optText, index) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+
+          const letterSpan = document.createElement("span");
+          letterSpan.className = "option-letter";
+          letterSpan.textContent = letters[index];
+
+          const textSpan = document.createElement("span");
+          textSpan.textContent = optText;
+
+          btn.appendChild(letterSpan);
+          btn.appendChild(textSpan);
+          btn.addEventListener("click", function () {
+            selectAnswer(index);
+          });
+          optionsList.appendChild(btn);
+        });
+      }
+
+      function selectAnswer(selectedIndex) {
+        const q = questions[currentIdx];
+        const buttons = optionsList.querySelectorAll(".option-btn");
+        buttons.forEach(function (btn) {
+          btn.disabled = true;
+        });
+
+        const isCorrect = selectedIndex === q.correct;
+        if (isCorrect) {
+          score++;
+          buttons[selectedIndex].classList.add("correct");
+        } else {
+          buttons[selectedIndex].classList.add("wrong");
+          buttons[q.correct].classList.add("correct");
+        }
+
+        userAnswers.push({
+          question: q.q,
+          isCorrect: isCorrect,
+          correctOption: q.options[q.correct],
+          explanation: q.explanation
+        });
+
+        scoreCounter.textContent = "Aciertos: " + score;
+
+        feedbackBox.className = "feedback-box " + (isCorrect ? "correct" : "wrong");
+        feedbackBox.innerHTML = "<strong>" + (isCorrect ? "¡Correcto!" : "Respuesta incorrecta.") + "</strong> " + q.explanation;
+
+        nextBtn.textContent = currentIdx === questions.length - 1 ? "Ver resultados finales" : "Siguiente pregunta →";
+        nextBtn.style.display = "inline-block";
+      }
+
+      function startQuiz() {
+        studentName = studentNameInput ? studentNameInput.value.trim() : "";
+        currentIdx = 0;
+        score = 0;
+        userAnswers = [];
+        showScreen("quiz");
+        renderQuestion();
+      }
+
+      function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < questions.length) {
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        progressBar.style.width = "100%";
+        showScreen("result");
+
+        document.getElementById("finalScore").textContent = score + "/" + questions.length;
+        const namePrefix = studentName ? studentName + ", " : "";
+
+        let title = "";
+        let msg = "";
+        if (score >= 9) {
+          title = "¡Excelente dominio del MF1005!";
+          msg = namePrefix + "diferencias perfectamente todos los conceptos clave de la cadena logística y de suministro.";
+        } else if (score >= 6) {
+          title = "¡Buen trabajo, aprobado!";
+          msg = namePrefix + "tienes una buena base, aunque conviene repasar los fallos marcados abajo antes del examen.";
+        } else {
+          title = "Toca repasar el temario";
+          msg = namePrefix + "revisa las explicaciones de cada pregunta y vuelve a intentarlo para afianzar los conceptos.";
+        }
+
+        document.getElementById("resultTitle").textContent = title;
+        document.getElementById("resultMessage").textContent = msg;
+
+        const reviewList = document.getElementById("reviewList");
+        reviewList.innerHTML = "<h3 style='font-size:1rem; margin-bottom:6px;'>Resumen de respuestas:</h3>";
+        userAnswers.forEach(function (item) {
+          const div = document.createElement("div");
+          div.className = "review-item " + (item.isCorrect ? "ok" : "ko");
+          div.innerHTML =
+            "<strong>" + (item.isCorrect ? "✅" : "❌") + " " + item.question + "</strong><br/>" +
+            "<span style='color:#334155;'>Respuesta correcta: " + item.correctOption + "</span>";
+          reviewList.appendChild(div);
+        });
+      }
+
+      function restartQuiz() {
+        showScreen("start");
+        progressBar.style.width = "0%";
+      }
+
+      startBtn.addEventListener("click", startQuiz);
+      nextBtn.addEventListener("click", nextQuestion);
+      restartBtn.addEventListener("click", restartQuiz);
+      if (studentNameInput) {
+        studentNameInput.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            startQuiz();
+          }
+        });
+      }
+    }
+    
+
+   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", initApp); } else { initApp(); } </script> </body> </html>
+   
